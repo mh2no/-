@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مساعد مكتبة الجامعة</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f0e7;color:#173d37;font:17px/1.8 Tahoma,Arial,sans-serif}main{max-width:760px;margin:8vh auto;padding:24px}header{border-top:5px solid #ad7647;padding-top:16px}h1{font-size:clamp(36px,7vw,60px);line-height:1.3;margin:12px 0 28px}form,section{background:#fffdf8;border:1px solid #dbd6cb;border-radius:12px;padding:24px;margin-bottom:16px}label{font-weight:bold}textarea{display:block;font:inherit;width:100%;padding:12px;margin:10px 0 14px;border:1px solid #aaa798;border-radius:6px}button{font:inherit;background:#18594d;color:white;border:0;padding:6px 24px;border-radius:6px;cursor:pointer}button:disabled{opacity:.6}h2{font-size:18px;margin:0}li{margin:8px 0}ul{padding-inline-start:20px}p{white-space:pre-wrap}
+</style>
+<main><header>جامعة البصرة · فهرس تجريبي</header><h1>مساعد مكتبة الجامعة</h1>
+<form><label for="q">شنو الموضوع اللي تريد تقرأ عنه؟</label><textarea id="q" rows="2" maxlength="400" required placeholder="أريد كتاب يشرح الشبكات العصبية"></textarea><button>ابحث في المكتبة</button></form>
+<section hidden aria-live="polite"><h2></h2><p></p><ul></ul></section></main>
+<script>
+const el = s => document.querySelector(s);
+el('form').onsubmit = async event => {
+  event.preventDefault();
+  const question = el('#q').value.trim();
+  if (!question) { el('#q').focus(); return; }
+  el('button').disabled = true;
+  el('section').hidden = false;
+  el('h2').textContent = 'جاري البحث…';
+  el('p').textContent = '';
+  el('ul').replaceChildren();
+  try {
+    const response = await fetch('/ask', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question})});
+    if (!response.ok) throw new Error();
+    const result = await response.json();
+    el('h2').textContent = result.mode;
+    el('p').textContent = result.answer;
+    for (const source of result.sources) {
+      const li = document.createElement('li');
+      li.textContent = '[' + source.id + '] ' + source.title + ' — ' + source.description;
+      el('ul').append(li);
+    }
+  } catch { el('h2').textContent = 'تعذّر الوصول إلى السيرفر. جرّب مرة ثانية.'; }
+  finally { el('button').disabled = false; }
+};
+</script></html>
